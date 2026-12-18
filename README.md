@@ -25,6 +25,45 @@ rm -rf ~/.dotfiles # cleanup files
 3. path_declarations - complilers/interpreters
 4. function_declarations - custom functions
 
+## Git worktree environment
+
+Run `git_hooks_setup` once (requires Git 2.54+). It includes
+`~/.dotfiles/git_hooks/config` in your global Git config. This registers native
+configuration-based hooks alongside repository hooks, without taking over
+`core.hooksPath`. Re-running it is safe and deduplicates this include.
+Existing hooks paths and other includes are preserved.
+This uses the [native hook configuration](https://git-scm.com/docs/git-hook)
+supported by current Git; no hook manager or forwarding scripts are needed.
+Git has no built-in worktree option to copy ignored `.env` files, so `copy-env`
+is the only custom hook script.
+
+After `git worktree add` or a branch checkout, `post-checkout` copies a missing
+`.env` from the main checkout's `.env`. Existing files and symlinks are preserved.
+Only the repository's main `.env` is used; parent-directory files are not used.
+Each new copy is independent: editing it does not change the main checkout or
+other worktrees, and later source updates do not overwrite existing copies.
+File permissions are preserved. Existing symlinks are not converted into copies.
+No secrets are copied into dotfiles.
+Bare repositories and separate Git directories are skipped because Git does not
+identify a normal main checkout for them.
+
+Git runs the configured copy hook before the repository's `post-checkout` hook.
+Repository hooks in `.git/hooks/`, relative or absolute `core.hooksPath`
+directories, and tools such as Husky keep working without repository edits.
+Git handles hook arguments, stdin, and exit status directly; no Git wrapper or
+hook forwarding is needed. This works for any client using Git 2.54+ and your
+global config. Clients using older Git or their own Git implementation may not
+support it.
+
+Add further global hooks as named entries in `git_hooks/config`; they compose
+with repository hooks the same way. Disable the copy hook for one repository
+with `git config --local hook.dotfiles-copy-env.enabled false`.
+Remove the global registration with
+`git config unset --global --all --fixed-value --value="$HOME/.dotfiles/git_hooks/config" include.path`.
+Run `~/.dotfiles/git_hooks/copy-env` at a worktree root to copy manually.
+
+Verify with `bash tests/test-git-hooks.sh`.
+
 ## AI stuff
 
 ### Claude
