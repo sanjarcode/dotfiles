@@ -6,6 +6,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Personal dotfiles repo cloned to `~/.dotfiles`. Manages zsh shell configuration, AI tool configuration (Claude Code, Cursor), and system setup documentation. The shell config is modular — `.zshrc` is a thin entry point that sources files from `~/` (not from the repo directory; `install.sh` copies them there).
 
+## Laptop setup
+
+When asked to set up or restore a laptop, use these documents as the setup checklist, in numbered order. Read the relevant entries before acting; the files cover multiple operating systems and contain dated installation snapshots.
+
+| Document | Purpose |
+|----------|---------|
+| [1-os.md](1-os.md) | OS installation, disk layout, and OS-specific troubleshooting |
+| [2-apps.md](2-apps.md) | Applications, development tools, runtimes, and package-manager setup |
+| [3-settings.md](3-settings.md) | macOS preferences, shortcuts, login items, and application configuration |
+| [4-skills.md](4-skills.md) | Agent skills, installation mechanisms, and fresh-machine prerequisites |
+| [5-MCP.md](5-MCP.md) | Harness-native MCP servers, account connectors, and the Composio gateway |
+| [README.md](README.md) | Dotfiles installation, Git hook setup, AI configuration backup/restore, and secret locations |
+
+Inspect the target laptop first and apply the entries relevant to its OS and requested scope. Install prerequisites before dependent tools (notably Node and `uv` before the skills that need them). For MCP setup, follow `5-MCP.md`: harness-native servers first, then the Composio gateway.
+
+Check current official installation instructions before executing dated commands. Treat historical "installed" notes and checkboxes as inventory hints; verify each item on the target machine. Review backup configs for stale paths and preserve existing local configuration when restoring. Restore secrets from the user's secure source using `.env.example` as the template.
+
+Work through one setup stage at a time, reporting what was verified, installed, skipped, or blocked. Continue independent setup when an item needs a manual login or other user action, and list the remaining steps at handoff.
+
 ## Shell architecture
 
 ```
@@ -49,7 +68,6 @@ source ~/.dotfiles/install.sh   # copies shell files to ~/ and reloads
 - `.gitconfig` — Global git config (user, editor=code, aliases, autoSetupRemote)
 - `prompts.md` — Personal coding preferences (TypeScript/Effect, UI libraries, Docker)
 - `SKILLS/` — Custom Claude Code skills (currently hackathon-prep)
-- `1-os.md`, `2-apps.md`, `3-settings.md` — Manual OS/app setup checklists for new machines
 - `.ssh/config` — SSH configuration
 
 ## Git helpers (from `.function_declarations.sh`)
