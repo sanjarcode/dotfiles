@@ -15,6 +15,19 @@ brew autoupdate start 1d --ac-only --cleanup --immediate --sudo --upgrade
 brew autoupdate status
 ```
 
+Example status value (brew autoupdate status):
+```
+Autoupdate is installed and running.
+
+Schedule: every 1 day (86400 seconds)
+Run at login: yes
+Upgrade: formulae and casks
+Cleanup: yes
+AC power only: yes
+GUI sudo prompt: yes
+Notifications: yes
+```
+
 - Uses macOS `launchd` to update and upgrade Homebrew formulae/casks daily, only on AC power; cleans up old versions and checks immediately/on login.
 - `--sudo` uses `pinentry-mac` to prompt for admin credentials when a cask upgrade needs them. Casks with built-in auto-updaters are skipped by default.
 - Inspect runs with `brew autoupdate logs`. To change settings, run `brew autoupdate delete` and then rerun the `start` command.
