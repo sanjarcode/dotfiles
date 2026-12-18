@@ -98,6 +98,15 @@ kpod() {
   fi
 }
 
+# Open a Rails console: kconsole <namespace> <service> [variant]
+kconsole() {
+  if [ $# -lt 2 ]; then
+    echo "Usage: kconsole <namespace> <service> [variant]" >&2
+    return 1
+  fi
+  kpod "$@" --sh bundle exec rails c
+}
+
 # ZoomCar k8s — tail logs from a pod by namespace, service, and optional variant
 # Usage:
 #   klog qa1 admin                    # tail logs (noise filtered)
