@@ -1,0 +1,5 @@
+# Native config hooks are additive to .git/hooks and core.hooksPath (Git 2.54+).
+# Keep each hook's name unique; add further global hooks as separate entries.
+[hook "dotfiles-copy-env"]
+    event = post-checkout
+    command = "\"$HOME/.dotfiles/git_hooks/copy-env\""

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Called by Git with post-checkout arguments, or manually with no arguments.
+if [ "$#" -gt 0 ] && [ "${3:-}" != 1 ]; then
+    exit 0
+fi
+# Run from post-checkout at the worktree root. Preserve even dangling symlinks.
+if [ -e .env ] || [ -L .env ]; then
+    exit 0
+fi
+
+# The first entry is the main checkout. NUL records preserve spaces/newlines.
+IFS= read -r -d '' main_entry < <(git worktree list --porcelain -z) || exit 0
+repo_root=${main_entry#worktree }
+# Bare/separate Git dirs do not expose a main checkout through this listing.
+[ -e "$repo_root/.git" ] || exit 0
+if [ -f "$repo_root/.env" ]; then
+    if cp -p -n "$repo_root/.env" .env; then
+        printf 'Copied .env from %s/.env\n' "$repo_root"
+    else
+        printf 'Could not copy .env from %s/.env\n' "$repo_root" >&2
+    fi
+fi
+exit 0

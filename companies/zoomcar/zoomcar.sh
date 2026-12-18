@@ -24,10 +24,23 @@ zcr() {
 #   kpod qa1 admin              # select from regular admin pods in qa1
 #   kpod qa1 admin karafka      # select from admin-karafka pods
 #   kpod prod webapp sidekiq    # select from webapp-sidekiq pods in prod
+#   kpod qa2 api --sh bundle exec rails c  # run a command in the selected pod
 kpod() {
-  local namespace="${1:?Usage: kpod <namespace> <service> [variant]}"
-  local service="${2:?Usage: kpod <namespace> <service> [variant]}"
-  local variant="$3"
+  local namespace="${1:?Usage: kpod <namespace> <service> [variant] [--sh command...]}"
+  local service="${2:?Usage: kpod <namespace> <service> [variant] [--sh command...]}"
+  local variant=""
+  shift 2
+  if [ $# -gt 0 ] && [ "$1" != "--sh" ]; then
+    variant="$1"
+    shift
+  fi
+  if [ $# -gt 0 ]; then
+    if [ "$1" != "--sh" ] || [ $# -lt 2 ]; then
+      echo "Usage: kpod <namespace> <service> [variant] [--sh command...]" >&2
+      return 1
+    fi
+    shift
+  fi
 
   namespace=$(echo "$namespace" | tr '[:upper:]' '[:lower:]')
   service=$(echo "$service" | tr '[:upper:]' '[:lower:]')
@@ -78,7 +91,20 @@ kpod() {
     return 1
   fi
 
-  kubectl exec -it "$selected" -n "$namespace" -- /bin/sh
+  if [ $# -gt 0 ]; then
+    kubectl exec -it "$selected" -n "$namespace" -- /bin/sh -c 'exec "$@"' sh "$@"
+  else
+    kubectl exec -it "$selected" -n "$namespace" -- /bin/sh
+  fi
+}
+
+# Open a Rails console: kconsole <namespace> <service> [variant]
+kconsole() {
+  if [ $# -lt 2 ]; then
+    echo "Usage: kconsole <namespace> <service> [variant]" >&2
+    return 1
+  fi
+  kpod "$@" --sh bundle exec rails c
 }
 
 # ZoomCar k8s — tail logs from a pod by namespace, service, and optional variant

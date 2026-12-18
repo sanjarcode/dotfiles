@@ -12,6 +12,27 @@ source ~/.dotfiles/.git_aliases.sh
 
 # CUSTOM Functions #####################
 
+# Git 2.54+ config hooks run alongside repository hook scripts, including Husky.
+function git_hooks_setup() {
+    local hooks_dir="$HOME/.dotfiles/git_hooks"
+    local hooks_config="$hooks_dir/config"
+    if [[ ! -x "$hooks_dir/copy-env" || ! -f "$hooks_config" ]]; then
+        echo "Git hooks missing or not executable: $hooks_dir" >&2
+        return 1
+    fi
+    # Probe the feature rather than assuming all installed Git versions have it.
+    if ! command git -c hook.dotfiles-capability.event=post-checkout \
+        -c hook.dotfiles-capability.command=true hook list post-checkout >/dev/null 2>&1; then
+        echo "git_hooks_setup requires Git 2.54+ with configuration-based hooks." >&2
+        return 1
+    fi
+    # Set only this include, deduplicating it and preserving unrelated includes.
+    command git config set --global --all --fixed-value --value="$hooks_config" \
+        include.path "$hooks_config" || return
+    echo "Global Git hooks enabled via $hooks_config"
+    echo "The .env copy hook runs alongside repository hooks, including custom hooksPath settings."
+}
+
 poweroff() {
   osascript -e 'tell app "System Events" to shut down'
 }
